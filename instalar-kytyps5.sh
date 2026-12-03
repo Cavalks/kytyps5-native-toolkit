@@ -437,7 +437,7 @@ apply_kernel_params_sdboot() {
 
 run_doctor_only() {
     info "Modo --doctor ativado: verificando saúde da configuração..."
-    if [[ "$DRY_RUN" == false ]] && ! command -v curl &>/dev/null; then
+    if ! command -v curl &>/dev/null; then
         error "Comando 'curl' não encontrado. Instale o curl e tente novamente."
         exit 1
     fi
@@ -447,17 +447,13 @@ run_doctor_only() {
     trap '[[ -n "${TEMP_APP_CLEANUP:-}" ]] && rm -f "$TEMP_APP_CLEANUP" "${TEMP_APP_CLEANUP}.tmp"' EXIT
 
     info "Baixando versão mais recente do KytyPS5-Native em arquivo temporário..."
-    run_cmd curl -fL --progress-bar "$DOWNLOAD_URL" -o "${target_app}.tmp"
-    run_cmd mv "${target_app}.tmp" "$target_app"
-    run_cmd chmod +x "$target_app"
+    curl -fL --progress-bar "$DOWNLOAD_URL" -o "${target_app}.tmp"
+    mv "${target_app}.tmp" "$target_app"
+    chmod +x "$target_app"
 
     echo ""
     info "Executando --doctor..."
-    if [[ "$DRY_RUN" == true ]]; then
-        run_cmd "$target_app" --doctor
-    else
-        "$target_app" --doctor
-    fi
+    "$target_app" --doctor
 }
 
 # ------------------------------------------------------------------------------
@@ -573,24 +569,24 @@ main() {
     echo ""
     info "[2/4] Baixando a versão mais recente do KytyPS5-Native..."
 
-    if [[ "$DRY_RUN" == false ]] && ! command -v curl &>/dev/null; then
+    if ! command -v curl &>/dev/null; then
         error "Comando 'curl' não encontrado. Instale o curl e tente novamente."
         exit 1
     fi
 
     local target_app="" app_path="$APP_DIR/KytyPS5-Native-x86_64.AppImage"
-    if [[ "$pacman_installed" == true ]]; then
+    if [[ "$DRY_RUN" == true ]] || [[ "$pacman_installed" == true ]]; then
         target_app="/tmp/KytyPS5-Native-temp-$$.AppImage"
         TEMP_APP_CLEANUP="$target_app"
         trap '[[ -n "${TEMP_APP_CLEANUP:-}" ]] && rm -f "$TEMP_APP_CLEANUP" "${TEMP_APP_CLEANUP}.tmp"' EXIT
     else
-        run_cmd mkdir -p "$APP_DIR"
+        mkdir -p "$APP_DIR"
         target_app="$app_path"
     fi
 
-    run_cmd curl -fL --progress-bar "$DOWNLOAD_URL" -o "${target_app}.tmp"
-    run_cmd mv "${target_app}.tmp" "$target_app"
-    run_cmd chmod +x "$target_app"
+    curl -fL --progress-bar "$DOWNLOAD_URL" -o "${target_app}.tmp"
+    mv "${target_app}.tmp" "$target_app"
+    chmod +x "$target_app"
     ok "AppImage pronto em: $target_app"
 
     # 3. Preparar pasta de jogos e rodar --install-helper
@@ -610,11 +606,7 @@ main() {
     # 4. Rodar diagnóstico (--doctor) e gerenciar atalhos/limpeza
     echo ""
     info "[4/4] Executando verificação do sistema (--doctor)..."
-    if [[ "$DRY_RUN" == true ]]; then
-        run_cmd "$target_app" --doctor
-    else
-        "$target_app" --doctor || warn "O --doctor reportou avisos (normal antes de reiniciar o sistema)."
-    fi
+    "$target_app" --doctor || warn "O --doctor reportou avisos (normal antes de reiniciar o sistema)."
 
     local installed_via_pacman_now=false
     if [[ "$pacman_installed" == false ]] && command -v pacman &>/dev/null; then
@@ -656,8 +648,18 @@ main() {
     echo "  1. REINICIE o computador para ativar os parâmetros de kernel e grupos."
     echo "  2. Coloque seus jogos em: $GAMES_DIR"
 
-    if [[ "$pacman_installed" == true ]]; then
-        if [[ "$installed_via_pacman_now" == false ]] && [[ "$DRY_RUN" == false ]]; then
+    if [[ "$DRY_RUN" == true ]]; then
+        rm -f "$target_app"
+        echo "  3. AppImage temporário removido (modo --dry-run)."
+        if [[ "$pacman_installed" == true ]]; then
+            echo "  4. Para adicionar jogos à Steam, use o comando nativo do pacote:"
+            echo "     kytyps5-steam-sync"
+        else
+            echo "  4. Para adicionar seus jogos à Steam (após instalar), rode:"
+            echo "     $app_path --add-shortcuts \"$GAMES_DIR\""
+        fi
+    elif [[ "$pacman_installed" == true ]]; then
+        if [[ "$installed_via_pacman_now" == false ]]; then
             rm -f "$target_app"
         fi
         if [[ "$installed_via_pacman_now" == true ]]; then

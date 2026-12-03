@@ -58,7 +58,27 @@ cat > "$MOCK_BIN/sudo" <<'EOF'
 #!/usr/bin/env bash
 "$@"
 EOF
-chmod +x "$MOCK_BIN/sudo"
+cat > "$MOCK_BIN/curl" <<'EOF'
+#!/usr/bin/env bash
+out=""
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        -o)
+            out="$2"
+            shift 2
+            ;;
+        *)
+            shift
+            ;;
+    esac
+done
+cat > "$out" <<'APP'
+#!/usr/bin/env bash
+echo "MOCK_APPIMAGE_EXEC: $*"
+APP
+chmod +x "$out"
+EOF
+chmod +x "$MOCK_BIN/sudo" "$MOCK_BIN/curl"
 export PATH="$MOCK_BIN:/usr/bin:/bin"
 
 # 3. detect_os
@@ -162,12 +182,13 @@ dry_out="$(
 )"
 assert_contains "$dry_out" "kytyps5-native-git" "Dry-run detecta pacote pacman"
 assert_contains "$dry_out" "amdgpu.bc250_gfx_eop_events=2" "Dry-run inclui --eop"
-assert_contains "$dry_out" "kytyps5-steam-sync" "Dry-run sugere kytyps5-steam-sync no modo pacman"
+assert_contains "$dry_out" "MOCK_APPIMAGE_EXEC: --doctor" "Dry-run executa --doctor real do AppImage em /tmp"
+assert_contains "$dry_out" "AppImage temporário removido (modo --dry-run)" "Dry-run remove AppImage temporário ao final"
 
 # 9. --doctor --dry-run executa apenas verificação de saúde
 doctor_out="$("$SCRIPT" --doctor --dry-run)"
 assert_contains "$doctor_out" "Modo --doctor ativado" "--doctor ativa modo de diagnóstico"
-assert_contains "$doctor_out" "--doctor" "--doctor executa o AppImage com --doctor"
+assert_contains "$doctor_out" "MOCK_APPIMAGE_EXEC: --doctor" "--doctor executa o AppImage com --doctor"
 if grep -qF -- "--install-helper" <<< "$doctor_out"; then
     printf '[FAIL] --doctor não deveria executar --install-helper\n' >&2
     ((FAIL++)) || true

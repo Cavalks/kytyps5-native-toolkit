@@ -7,7 +7,7 @@ Script único autocontido (`instalar-kytyps5.sh`) para automatizar a configuraç
 Você pode rodar o instalador diretamente pelo terminal sem clonar o repositório:
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh)
+curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash
 ```
 
 Ou baixando e executando localmente:
@@ -67,7 +67,7 @@ Opções:
       --no-eop          Não ativa amdgpu.bc250_gfx_eop_events=2 (padrão)
       --games-dir DIR   Define o diretório de jogos (padrão: ~/Games/PS5)
       --app-dir DIR     Define o diretório do AppImage (padrão: ~/Applications)
-      --dry-run         Simula as etapas sem alterar o sistema ou baixar arquivos
+      --dry-run         Simula alterações persistentes (kernel/helper/pacman), baixa AppImage em /tmp para rodar --doctor e o remove ao final
 ```
 
 ### Exemplos
@@ -81,7 +81,7 @@ Verificar apenas a saúde da configuração (`--doctor`) sem instalar ou alterar
 Ou via comando único (`curl`):
 
 ```bash
-bash <(curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh) --doctor
+curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --doctor
 ```
 
 Simular execução sem modificar nada:
