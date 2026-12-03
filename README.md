@@ -70,31 +70,46 @@ Opções:
       --dry-run         Simula alterações persistentes (kernel/helper/pacman), baixa AppImage em /tmp para rodar --doctor e o remove ao final
 ```
 
-### Exemplos
+### Exemplos (local e via `curl`)
 
-Verificar apenas a saúde da configuração (`--doctor`) sem instalar ou alterar nada:
+> **Como passar opções usando `curl`:** sempre que quiser adicionar flags (como `--dry-run`, `--doctor`, `-y`, `--eop`), coloque `bash -s --` depois do `|` e liste as opções em seguida. Esse formato funciona em qualquer shell (`bash`, `fish`, `zsh`).
 
-```bash
-./instalar-kytyps5.sh --doctor
-```
+**Simular tudo antes de alterar o sistema (`--dry-run`):**
 
-Ou via comando único (`curl`):
+- Via `curl` (interativo):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --dry-run
+  ```
+- Via `curl` (sem perguntas, usando respostas padrão):
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --dry-run -y
+  ```
+- Localmente (com parâmetro experimental da GPU):
+  ```bash
+  ./instalar-kytyps5.sh --dry-run --eop
+  ```
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --doctor
-```
+**Verificar apenas a saúde da configuração (`--doctor`) sem instalar ou alterar nada:**
 
-Simular execução sem modificar nada:
+- Via `curl`:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --doctor
+  ```
+- Localmente:
+  ```bash
+  ./instalar-kytyps5.sh --doctor
+  ```
 
-```bash
-./instalar-kytyps5.sh --dry-run --eop
-```
+**Instalação não interativa mantendo parâmetros padrão:**
 
-Instalação não interativa mantendo parâmetros padrão:
-
-```bash
-./instalar-kytyps5.sh --yes --no-eop
-```
+- Via `curl`:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- -y --no-eop
+  ```
+- Localmente:
+  ```bash
+  ./instalar-kytyps5.sh --yes --no-eop
+  ```
 
 ## Testes locais
 
