@@ -468,14 +468,34 @@ main() {
     echo "====================================================="
     echo ""
 
-    if [[ "$DRY_RUN" == true ]]; then
-        warn "Modo --dry-run ativado: nenhuma alteração será aplicada."
+    if [[ "$DOCTOR_ONLY" == true ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            warn "Modo --dry-run ativado: nenhuma alteração persistente será aplicada."
+            echo ""
+        fi
+        run_doctor_only
+        return 0
+    fi
+
+    if [[ "$DRY_RUN" == false ]] && [[ "$AUTO_YES" == false ]]; then
+        echo "Deseja executar primeiro em modo simulação (--dry-run)?"
+        echo "(Recomendado para verificar se vai executar tudo certo antes de alterar o sistema)"
+        local tty_dev="${TTY_DEVICE:-/dev/tty}"
+        local opt_dry=""
+        if [[ -r "$tty_dev" ]]; then
+            read -r -p "Ativar modo --dry-run? [s/N]: " opt_dry <"$tty_dev" || true
+        else
+            read -r -p "Ativar modo --dry-run? [s/N]: " opt_dry || true
+        fi
+        if [[ "$opt_dry" =~ ^[sSyY]$ ]]; then
+            DRY_RUN=true
+        fi
         echo ""
     fi
 
-    if [[ "$DOCTOR_ONLY" == true ]]; then
-        run_doctor_only
-        return 0
+    if [[ "$DRY_RUN" == true ]]; then
+        warn "Modo --dry-run ativado: nenhuma alteração persistente será aplicada."
+        echo ""
     fi
 
     local -a kernel_params=(

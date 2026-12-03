@@ -269,6 +269,19 @@ keep_appimage_out="$(
 assert_contains "$keep_appimage_out" "Mantendo a versão AppImage" "Opção 2 mantém o AppImage"
 assert_contains "$keep_appimage_out" "--add-shortcuts" "Opção 2 sugere --add-shortcuts"
 
+# 15. Pergunta inicial de --dry-run ativa simulação quando usuário responde 's'
+prompt_dry_out="$(
+    printf 's\nn\n2\n' | \
+    TTY_DEVICE=/dev/stdin \
+    OS_RELEASE_FILE="$TMP_DIR/os-cachyos" \
+    LIMINE_CONF="$LIMINE_FULL" \
+    SDBOOT_CONF="$TMP_DIR/nao-existe-sdboot" \
+    GRUB_CONF="$TMP_DIR/nao-existe-grub" \
+    "$SCRIPT" 2>&1
+)"
+assert_contains "$prompt_dry_out" "Deseja executar primeiro em modo simulação (--dry-run)?" "Pergunta inicial de --dry-run exibida"
+assert_contains "$prompt_dry_out" "Modo --dry-run ativado" "Responder 's' na pergunta inicial ativa --dry-run"
+
 echo ""
 printf 'Resumo: %d passaram, %d falharam\n' "$PASS" "$FAIL"
 [[ $FAIL -eq 0 ]]
