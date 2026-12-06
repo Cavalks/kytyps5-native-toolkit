@@ -189,10 +189,8 @@ configure_mastag_pacman_repo() {
 }
 
 install_kyty_via_pacman() {
-    local -a pacman_flags=(-Syu --needed)
-    if [[ "$AUTO_YES" == true ]]; then
-        pacman_flags+=(--noconfirm)
-    fi
+    local -a pacman_flags=(-Syu --needed --noconfirm)
+
     info "Sincronizando pacotes e instalando '$BC250_PKG' via pacman..."
     run_cmd sudo pacman "${pacman_flags[@]}" "$BC250_PKG"
 }
