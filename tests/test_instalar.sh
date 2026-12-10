@@ -46,6 +46,7 @@ help_out="$("$SCRIPT" --help)"
 assert_contains "$help_out" "--dry-run" "--help lista opção --dry-run"
 assert_contains "$help_out" "--eop" "--help lista opção --eop"
 assert_contains "$help_out" "--doctor" "--help lista opção --doctor"
+assert_contains "$help_out" "--install-helper" "--help lista opção --install-helper"
 
 # Carrega funções do script sem executar main
 # shellcheck disable=SC1090
@@ -281,6 +282,22 @@ prompt_dry_out="$(
 )"
 assert_contains "$prompt_dry_out" "Deseja executar primeiro em modo simulação (--dry-run)?" "Pergunta inicial de --dry-run exibida"
 assert_contains "$prompt_dry_out" "Modo --dry-run ativado" "Responder 's' na pergunta inicial ativa --dry-run"
+
+# 16. --install-helper executa apenas --install-helper a partir de /tmp
+helper_out="$("$SCRIPT" --install-helper)"
+assert_contains "$helper_out" "Modo --install-helper ativado" "--install-helper ativa modo isolado"
+assert_contains "$helper_out" "MOCK_APPIMAGE_EXEC: --install-helper" "--install-helper executa o AppImage com --install-helper"
+if grep -qF -- "--doctor" <<< "$helper_out"; then
+    printf '[FAIL] --install-helper não deveria executar --doctor\n' >&2
+    ((FAIL++)) || true
+else
+    printf '[PASS] --install-helper não executa --doctor\n'
+    ((PASS++)) || true
+fi
+
+helper_dry_out="$("$SCRIPT" --install-helper --dry-run)"
+assert_contains "$helper_dry_out" "[DRY-RUN] /tmp/KytyPS5-Native-helper-" "--install-helper --dry-run simula execução em /tmp"
+assert_contains "$helper_dry_out" "--install-helper" "--install-helper --dry-run referencia --install-helper"
 
 echo ""
 printf 'Resumo: %d passaram, %d falharam\n' "$PASS" "$FAIL"

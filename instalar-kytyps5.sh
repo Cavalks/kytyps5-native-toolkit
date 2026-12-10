@@ -24,6 +24,7 @@ PACMAN_CONF="${PACMAN_CONF:-/etc/pacman.conf}"
 DRY_RUN=false
 AUTO_YES=false
 DOCTOR_ONLY=false
+INSTALL_HELPER_ONLY=false
 OPT_EOP_MODE="ask" # ask | yes | no
 TEMP_APP_CLEANUP=""
 
@@ -70,6 +71,7 @@ Opções:
   -h, --help            Exibe esta ajuda e sai
   -y, --yes             Modo não interativo (pula confirmações e usa padrões)
       --doctor          Baixa o AppImage temporário e roda apenas --doctor
+      --install-helper  Baixa o AppImage temporário e roda apenas --install-helper
       --eop             Ativa amdgpu.bc250_gfx_eop_events=2 sem perguntar
       --no-eop          Não ativa amdgpu.bc250_gfx_eop_events=2 (padrão)
       --games-dir DIR   Define o diretório de jogos (padrão: ~/Games/PS5)
@@ -91,6 +93,10 @@ parse_args() {
                 ;;
             --doctor)
                 DOCTOR_ONLY=true
+                shift
+                ;;
+            --install-helper)
+                INSTALL_HELPER_ONLY=true
                 shift
                 ;;
             --eop)
@@ -433,14 +439,14 @@ apply_kernel_params_sdboot() {
     run_cmd sudo sdboot-manage gen
 }
 
-run_doctor_only() {
-    info "Modo --doctor ativado: verificando saúde da configuração..."
+download_temp_appimage() {
+    local prefix="$1"
     if ! command -v curl &>/dev/null; then
         error "Comando 'curl' não encontrado. Instale o curl e tente novamente."
         exit 1
     fi
 
-    local target_app="/tmp/KytyPS5-Native-doctor-$$.AppImage"
+    local target_app="/tmp/KytyPS5-Native-${prefix}-$$.AppImage"
     TEMP_APP_CLEANUP="$target_app"
     trap '[[ -n "${TEMP_APP_CLEANUP:-}" ]] && rm -f "$TEMP_APP_CLEANUP" "${TEMP_APP_CLEANUP}.tmp"' EXIT
 
@@ -448,10 +454,24 @@ run_doctor_only() {
     curl -fL --progress-bar "$DOWNLOAD_URL" -o "${target_app}.tmp"
     mv "${target_app}.tmp" "$target_app"
     chmod +x "$target_app"
+}
+
+run_doctor_only() {
+    info "Modo --doctor ativado: verificando saúde da configuração..."
+    download_temp_appimage "doctor"
 
     echo ""
     info "Executando --doctor..."
-    "$target_app" --doctor
+    "$TEMP_APP_CLEANUP" --doctor
+}
+
+run_install_helper_only() {
+    info "Modo --install-helper ativado: configurando serviços do sistema..."
+    download_temp_appimage "helper"
+
+    echo ""
+    info "Executando --install-helper..."
+    run_cmd "$TEMP_APP_CLEANUP" --install-helper
 }
 
 # ------------------------------------------------------------------------------
@@ -472,6 +492,15 @@ main() {
             echo ""
         fi
         run_doctor_only
+        return 0
+    fi
+
+    if [[ "$INSTALL_HELPER_ONLY" == true ]]; then
+        if [[ "$DRY_RUN" == true ]]; then
+            warn "Modo --dry-run ativado: nenhuma alteração persistente será aplicada."
+            echo ""
+        fi
+        run_install_helper_only
         return 0
     fi
 

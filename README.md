@@ -63,6 +63,7 @@ Opções:
   -h, --help            Exibe esta ajuda e sai
   -y, --yes             Modo não interativo (pula confirmações e usa padrões)
       --doctor          Baixa o AppImage temporário e roda apenas --doctor
+      --install-helper  Baixa o AppImage temporário e roda apenas --install-helper
       --eop             Ativa amdgpu.bc250_gfx_eop_events=2 sem perguntar
       --no-eop          Não ativa amdgpu.bc250_gfx_eop_events=2 (padrão)
       --games-dir DIR   Define o diretório de jogos (padrão: ~/Games/PS5)
@@ -98,6 +99,17 @@ Opções:
 - Localmente:
   ```bash
   ./instalar-kytyps5.sh --doctor
+  ```
+
+**Executar apenas a configuração dos serviços do sistema (`--install-helper`) usando AppImage temporário em `/tmp`:**
+
+- Via `curl`:
+  ```bash
+  curl -fsSL https://raw.githubusercontent.com/Cavalks/kytyps5-native-toolkit/main/instalar-kytyps5.sh | bash -s -- --install-helper
+  ```
+- Localmente:
+  ```bash
+  ./instalar-kytyps5.sh --install-helper
   ```
 
 **Instalação não interativa mantendo parâmetros padrão:**
